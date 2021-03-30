@@ -4,7 +4,7 @@
 Summary: Tracks and displays system calls associated with a running process
 Name: %{?scl_prefix}strace
 Version: 5.7
-Release: 1%{?dist}
+Release: 2%{?dist}
 # The test suite is GPLv2+, all the rest is LGPLv2.1+.
 License: LGPL-2.1+ and GPL-2.0+
 Group: Development/Debuggers
@@ -31,10 +31,55 @@ BuildRequires: %{?scl_prefix}elfutils-devel, %{?scl_prefix}binutils-devel
 %{?!buildroot:BuildRoot: %_tmppath/buildroot-%name-%version-%release}
 %define maybe_use_defattr %{?suse_version:%%defattr(-,root,root)}
 
+## PID namespace translation support
+## https://bugzilla.redhat.com/1035434
+## https://bugzilla.redhat.com/1725113 https://bugzilla.redhat.com/1790836
+## https://bugzilla.redhat.com/1804334 https://bugzilla.redhat.com/1807458
+# v5.8~62 "print_fields.h: add PRINT_FIELD_LEN macro"
+Patch119: 0119-print_fields.h-add-PRINT_FIELD_LEN-macro.patch
+# v5.8~61 "Move ilog* functions from util.c to defs.h"
+Patch120: 0120-Move-ilog-functions-from-util.c-to-defs.h.patch
+# v5.8~59 "types: skip field lines that start with comments"
+Patch121: 0121-types-skip-field-lines-that-start-with-comments.patch
+# v5.8~54 "tests/inject-nf.test: replace getpid with geteuid"
+Patch122: 0122-tests-inject-nf.test-replace-getpid-with-geteuid.patch
+# v5.8~18 "fcntl: use print_fields.h macros"
+Patch123: 0123-fcntl-use-print_fields.h-macros.patch
+# v5.8~17 "kcmp: fix KCMP_FILE decoding"
+Patch124: 0124-kcmp-fix-KCMP_FILE-decoding.patch
+# v5.8~15 "printsiginfo: fix printing of siginfo_t.si_pid and siginfo_t.si_uid"
+Patch125: 0125-printsiginfo-fix-printing-of-siginfo_t.si_pid-and-si.patch
+# v5.8~14 "Use PRINT_FIELD_UID instead of printuid where appropriate"
+Patch126: 0126-Use-PRINT_FIELD_UID-instead-of-printuid-where-approp.patch
+# v5.8~10 "Consistently print process ids as signed integers"
+Patch127: 0127-Consistently-print-process-ids-as-signed-integers.patch
+# v5.8~9 "Remove tcb parameter of read_int_from_file"
+Patch128: 0128-Remove-tcb-parameter-of-read_int_from_file.patch
+# v5.8~6 "Add "struct tcb *" parameters to various functions"
+Patch129: 0129-Add-struct-tcb-parameters-to-various-functions.patch
+# v5.8~53 "Modify %process class: trace syscalls associated with process lifecycle"
+Patch130: 0130-Modify-process-class-trace-syscalls-associated-with-.patch
+# v5.8~5 "Introduce SYS_FUNC(tkill)"
+Patch131: 0131-Introduce-SYS_FUNC-tkill.patch
+# v5.8~4 "tests: check decoding of tkill syscall"
+Patch132: 0132-tests-check-decoding-of-tkill-syscall.patch
+# v5.8~3 "tests: check decoding of tgkill syscall"
+Patch133: 0133-tests-check-decoding-of-tgkill-syscall.patch
+# v5.8-5-gdea0284 "PID namespace translation support"
+Patch134: 0134-PID-namespace-translation-support.patch
+# v5.8-6-g173257d "Use printpid in decoders"
+Patch135: 0135-Use-printpid-in-decoders.patch
+# v5.8-7-g18c2208 "Use get_proc_pid for /proc paths"
+Patch136: 0136-Use-get_proc_pid-for-proc-paths.patch
+# v5.8-8-g7ecee07 "Implement testing framework for pidns"
+Patch137: 0137-Implement-testing-framework-for-pidns.patch
+# v5.8-9-gf350ce0 "Add tests for PID namespace translation"
+Patch138: 0138-Add-tests-for-PID-namespace-translation.patch
+
 ## RHEL-only: aarch64 brew builders are extremely slow on qual_fault.test
-Patch201: 0201-limit-qual_fault-scope-on-aarch64.patch
+Patch2001: 2001-limit-qual_fault-scope-on-aarch64.patch
 ## RHEL-only: avoid ARRAY_SIZE macro re-definition in libiberty.h
-Patch203: 0203-undef-ARRAY_SIZE.patch
+Patch2003: 2003-undef-ARRAY_SIZE.patch
 
 
 %description
@@ -50,14 +95,34 @@ received by a process.
 %prep
 %setup -q -n strace-%{version}
 
-%patch201 -p1
-%patch203 -p1
+%patch119 -p1
+%patch120 -p1
+%patch121 -p1
+%patch122 -p1
+%patch123 -p1
+%patch124 -p1
+%patch125 -p1
+%patch126 -p1
+%patch127 -p1
+%patch128 -p1
+%patch129 -p1
+%patch130 -p1
+%patch131 -p1
+%patch132 -p1
+%patch133 -p1
+%patch134 -p1
+%patch135 -p1
+%patch136 -p1
+%patch137 -p1
+%patch138 -p1
+%patch2001 -p1
+%patch2003 -p1
 
 chmod a+x tests/*.test
 
 echo -n %version-%release > .tarball-version
-echo -n 2019 > .year
-echo -n 2019-06-13 > .strace.1.in.date
+echo -n 2020 > .year
+echo -n 2020-06-02 > .strace.1.in.date
 
 %build
 echo 'BEGIN OF BUILD ENVIRONMENT INFORMATION'
@@ -119,6 +184,9 @@ echo 'END OF TEST SUITE INFORMATION'
 %{_mandir}/man1/*
 
 %changelog
+* Mon Nov 09 2020 Eugene Syromiatnikov <esyr@redhat.com> - 5.7-2
+- Add PID namespace translation support (#1790836).
+
 * Tue Jun 02 2020 Eugene Syromiatnikov <esyr@redhat.com> - 5.7-1
 - Rebase to v5.7; drop upstream patches on top of 5.1 (#1817210).
 
